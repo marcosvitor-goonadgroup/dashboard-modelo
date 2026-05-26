@@ -86,7 +86,7 @@ export const fetchCampaignData = async (): Promise<ProcessedCampaignData[]> => {
               videoViews50: parseNumber(row[16]),
               videoViews75: parseNumber(row[17]),
               videoCompletions: parseNumber(row[18]),
-              totalEngagements: parseNumber(row[19]),
+              viewability: parseNumber(row[19]),
               veiculo: veiculo,
               tipoDeCompra: row[23] || '',
               videoEstaticoAudio: row[25] || '',

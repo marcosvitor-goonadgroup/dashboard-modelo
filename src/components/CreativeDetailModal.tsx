@@ -23,7 +23,7 @@ interface CreativeDetailModalProps {
 }
 
 type ComparisonMode = 'benchmark' | 'previous-period' | 'self-previous';
-type TimelineMetric = 'impressoes' | 'cliques' | 'views' | 'engajamento' | 'alcance';
+type TimelineMetric = 'impressoes' | 'cliques' | 'views' | 'viewability' | 'alcance';
 
 const formatNumber = (num: number): string => {
   if (num >= 1000000) {
@@ -64,7 +64,8 @@ const CreativeDetailModal = ({ creativeName, data, benchmark, onClose }: Creativ
       acc.views50 += item.videoViews50;
       acc.views75 += item.videoViews75;
       acc.videoCompletions += item.videoCompletions;
-      acc.engajamento += item.totalEngagements;
+      acc.viewabilitySum += item.viewability;
+      if (item.viewability > 0) acc.viewabilityCount++;
       acc.alcance += item.reach;
       return acc;
     }, {
@@ -75,13 +76,14 @@ const CreativeDetailModal = ({ creativeName, data, benchmark, onClose }: Creativ
       views50: 0,
       views75: 0,
       videoCompletions: 0,
-      engajamento: 0,
+      viewabilitySum: 0,
+      viewabilityCount: 0,
       alcance: 0
     });
 
     const ctr = aggregated.impressoes > 0 ? (aggregated.cliques / aggregated.impressoes) * 100 : 0;
     const vtr = aggregated.impressoes > 0 ? (aggregated.videoCompletions / aggregated.impressoes) * 100 : 0;
-    const taxaEngajamento = aggregated.impressoes > 0 ? (aggregated.engajamento / aggregated.impressoes) * 100 : 0;
+    const viewability = aggregated.viewabilityCount > 0 ? aggregated.viewabilitySum / aggregated.viewabilityCount : 0;
 
     const firstItem = creativeData[0];
 
@@ -92,7 +94,7 @@ const CreativeDetailModal = ({ creativeName, data, benchmark, onClose }: Creativ
       ...aggregated,
       ctr,
       vtr,
-      taxaEngajamento,
+      viewability,
       veiculo: firstItem.veiculo,
       tipoDeCompra: firstItem.tipoDeCompra,
       tipoMidia: firstItem.videoEstaticoAudio,
@@ -128,7 +130,8 @@ const CreativeDetailModal = ({ creativeName, data, benchmark, onClose }: Creativ
           impressoes: 0,
           cliques: 0,
           views: 0,
-          engajamento: 0,
+          viewabilitySum: 0,
+          viewabilityCount: 0,
           alcance: 0
         };
       }
@@ -136,7 +139,8 @@ const CreativeDetailModal = ({ creativeName, data, benchmark, onClose }: Creativ
       acc[dateKey].impressoes += item.impressions;
       acc[dateKey].cliques += item.clicks;
       acc[dateKey].views += item.videoViews;
-      acc[dateKey].engajamento += item.totalEngagements;
+      acc[dateKey].viewabilitySum += item.viewability;
+      if (item.viewability > 0) acc[dateKey].viewabilityCount++;
       acc[dateKey].alcance += item.reach;
 
       return acc;
@@ -151,7 +155,7 @@ const CreativeDetailModal = ({ creativeName, data, benchmark, onClose }: Creativ
         impressoes: item.impressoes,
         cliques: item.cliques,
         views: item.views,
-        engajamento: item.engajamento,
+        viewability: item.viewabilityCount > 0 ? item.viewabilitySum / item.viewabilityCount : 0,
         alcance: item.alcance
       }));
   }, [creativeData]);
@@ -183,21 +187,23 @@ const CreativeDetailModal = ({ creativeName, data, benchmark, onClose }: Creativ
       acc.cliques += item.clicks;
       acc.views += item.videoViews;
       acc.videoCompletions += item.videoCompletions;
-      acc.engajamento += item.totalEngagements;
+      acc.viewabilitySum += item.viewability;
+      if (item.viewability > 0) acc.viewabilityCount++;
       return acc;
     }, {
       impressoes: 0,
       cliques: 0,
       views: 0,
       videoCompletions: 0,
-      engajamento: 0
+      viewabilitySum: 0,
+      viewabilityCount: 0
     });
 
     const ctr = aggregated.impressoes > 0 ? (aggregated.cliques / aggregated.impressoes) * 100 : 0;
     const vtr = aggregated.impressoes > 0 ? (aggregated.videoCompletions / aggregated.impressoes) * 100 : 0;
-    const taxaEngajamento = aggregated.impressoes > 0 ? (aggregated.engajamento / aggregated.impressoes) * 100 : 0;
+    const viewability = aggregated.viewabilityCount > 0 ? aggregated.viewabilitySum / aggregated.viewabilityCount : 0;
 
-    return { ...aggregated, ctr, vtr, taxaEngajamento };
+    return { ...aggregated, ctr, vtr, viewability };
   }, [creativeData, data, creativeName]);
 
   if (!currentMetrics) {
@@ -209,7 +215,7 @@ const CreativeDetailModal = ({ creativeName, data, benchmark, onClose }: Creativ
   const hasImage = imageUrl && imageUrl.length > 0;
 
   // Função para renderizar comparação
-  const renderComparison = (value: number, metricKey: 'ctr' | 'vtr' | 'taxaEngajamento') => {
+  const renderComparison = (value: number, metricKey: 'ctr' | 'vtr' | 'viewability') => {
     if (comparisonMode === 'benchmark' && benchmark) {
       return (
         <BenchmarkIndicator
@@ -414,7 +420,7 @@ const CreativeDetailModal = ({ creativeName, data, benchmark, onClose }: Creativ
                     <option value="impressoes">Impressões</option>
                     <option value="cliques">Cliques</option>
                     <option value="views">Views</option>
-                    <option value="engajamento">Engajamento</option>
+                    <option value="viewability">Viewability</option>
                     <option value="alcance">Alcance</option>
                   </select>
                 </div>
@@ -480,10 +486,12 @@ const CreativeDetailModal = ({ creativeName, data, benchmark, onClose }: Creativ
                 <div className="text-2xl font-bold text-gray-900">{formatNumber(currentMetrics.cliques)}</div>
               </div>
 
-              {/* Engajamento */}
+              {/* Viewability */}
               <div className="bg-yellow-50 rounded-lg p-4">
-                <div className="text-sm text-gray-600 mb-1">Engajamento</div>
-                <div className="text-2xl font-bold text-gray-900">{formatNumber(currentMetrics.engajamento)}</div>
+                <div className="text-sm text-gray-600 mb-1">Viewability</div>
+                <div className="text-2xl font-bold text-gray-900">
+                  {currentMetrics.viewability > 0 ? `${currentMetrics.viewability.toFixed(1)}%` : '—'}
+                </div>
               </div>
 
               {/* Views (apenas para vídeos) */}
@@ -531,10 +539,10 @@ const CreativeDetailModal = ({ creativeName, data, benchmark, onClose }: Creativ
                 </div>
               )}
 
-              {/* Taxa de Engajamento */}
+              {/* Viewability */}
               <div className="border border-gray-200 rounded-lg p-4">
-                <div className="text-sm text-gray-600 mb-2">Taxa de Engajamento</div>
-                {renderComparison(currentMetrics.taxaEngajamento, 'taxaEngajamento')}
+                <div className="text-sm text-gray-600 mb-2">Viewability</div>
+                {renderComparison(currentMetrics.viewability, 'viewability')}
               </div>
             </div>
           </div>

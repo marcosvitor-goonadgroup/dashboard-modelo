@@ -10,7 +10,7 @@ interface BigNumbersProps {
   generalBenchmarks?: {
     ctr: number;
     vtr: number;
-    taxaEngajamento: number;
+    viewability: number;
   };
   comparisonMode?: 'benchmark' | 'previous';
   previousPeriodMetrics?: CampaignMetrics | null;
@@ -81,7 +81,7 @@ const BigNumbers = ({
     return {
       benchmark: metric === 'ctr' ? (generalBenchmarks?.ctr ?? 0) :
                  metric === 'vtr' ? (generalBenchmarks?.vtr ?? 0) :
-                 metric === 'taxaEngajamento' ? (generalBenchmarks?.taxaEngajamento ?? 0) :
+                 metric === 'viewability' ? (generalBenchmarks?.viewability ?? 0) :
                  0,
       hidePercentageDiff: true // Oculta a % de diferença quando comparando com benchmark
     };
@@ -91,8 +91,7 @@ const BigNumbers = ({
   const impressoesComparison = getComparisonData(metrics.impressoes, 'impressoes');
   const viewsComparison = getComparisonData(metrics.views, 'views');
   const vtrComparison = getComparisonData(metrics.vtr, 'vtr');
-  const engajamentoComparison = getComparisonData(metrics.engajamento, 'engajamento');
-  const taxaEngajamentoComparison = getComparisonData(metrics.taxaEngajamento, 'taxaEngajamento');
+  const viewabilityComparison = getComparisonData(metrics.viewability, 'viewability');
   const cliquesComparison = getComparisonData(metrics.cliques, 'cliques');
   const ctrComparison = getComparisonData(metrics.ctr, 'ctr');
 
@@ -199,48 +198,45 @@ const BigNumbers = ({
         </div>
       </div>
 
-      {/* Engajamento com Taxa de Engajamento */}
+      {/* Viewability */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 sm:p-4">
         <p className="text-[10px] sm:text-xs font-medium text-gray-500 mb-1">
-          Engajamento
+          Viewability
         </p>
         <p className="text-base sm:text-2xl font-bold text-blue-500 leading-tight">
-          <AnimatedNumber
-            value={metrics.engajamento}
-            formatter={formatNumber}
-            duration={2000}
-          />
+          {metrics.viewability > 0 ? `${metrics.viewability.toFixed(1)}%` : '—'}
         </p>
         {comparisonMode === 'previous' && showComparison && previousPeriodMetrics && (
           <div className="mt-2">
-            <p className="text-xs text-gray-500 mb-1">Engajamento</p>
+            <p className="text-xs text-gray-500 mb-1">Viewability</p>
             <BenchmarkIndicator
-              value={metrics.engajamento}
-              benchmark={engajamentoComparison.benchmark}
-              format="number"
+              value={metrics.viewability}
+              benchmark={viewabilityComparison.benchmark}
+              format="percentage"
               showComparison={true}
-              hidePercentageDiff={engajamentoComparison.hidePercentageDiff}
+              hidePercentageDiff={viewabilityComparison.hidePercentageDiff}
               compactMode={true}
             />
           </div>
         )}
-        <div className="mt-2 pt-2 border-t border-gray-100">
-          <p className="text-xs text-gray-500 mb-1">Taxa Engajamento</p>
-          <BenchmarkIndicator
-            value={metrics.taxaEngajamento}
-            benchmark={taxaEngajamentoComparison.benchmark}
-            format="percentage"
-            showComparison={showComparison}
-            hidePercentageDiff={taxaEngajamentoComparison.hidePercentageDiff}
-          />
-          {showComparison && periodFilter === '7days' && (
-            <MetricThermometer
-              currentValue={metrics.taxaEngajamento}
-              benchmarkValue={taxaEngajamentoComparison.benchmark}
-              metricName="Taxa Engajamento"
+        {showComparison && comparisonMode === 'benchmark' && (
+          <div className="mt-2 pt-2 border-t border-gray-100">
+            <BenchmarkIndicator
+              value={metrics.viewability}
+              benchmark={viewabilityComparison.benchmark}
+              format="percentage"
+              showComparison={showComparison}
+              hidePercentageDiff={viewabilityComparison.hidePercentageDiff}
             />
-          )}
-        </div>
+            {periodFilter === '7days' && (
+              <MetricThermometer
+                currentValue={metrics.viewability}
+                benchmarkValue={viewabilityComparison.benchmark}
+                metricName="Viewability"
+              />
+            )}
+          </div>
+        )}
       </div>
 
       {/* Cliques com CTR */}

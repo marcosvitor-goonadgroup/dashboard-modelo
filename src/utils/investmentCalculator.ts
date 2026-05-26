@@ -62,8 +62,8 @@ export const calculateRealInvestment = (
     case 'CPV': // Custo por Visualização
       return data.videoViews * pricing.valorFinal;
 
-    case 'CPE': // Custo por Engajamento
-      return data.totalEngagements * pricing.valorFinal;
+    case 'CPE':
+      return data.viewability * pricing.valorFinal;
 
     case 'CPD': // Custo por Disparo (assumindo que é por impressão)
       return data.impressions * pricing.valorFinal;

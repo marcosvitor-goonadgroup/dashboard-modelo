@@ -16,7 +16,7 @@ export interface BenchmarkData {
   engajamentos: number;
   ctr: number;
   vtr: number;
-  taxaEngajamento: number;
+  viewability: number;
 }
 
 interface BenchmarkApiResponse {
@@ -85,7 +85,7 @@ const fetchBenchmarkFromApi = async (apiUrl: string): Promise<BenchmarkData[]> =
         engajamentos: parseNumber(row[7] || '0'),
         ctr: parsePercentage(row[8] || '0'),
         vtr: parsePercentage(row[9] || '0'),
-        taxaEngajamento: parsePercentage(row[10] || '0')
+        viewability: parsePercentage(row[10] || '0')
       };
     }).filter(item => item.veiculo && item.tipoDeCompra); // Remove linhas inválidas
   } catch (error) {
@@ -129,7 +129,7 @@ const aggregateBenchmarks = (benchmarks: BenchmarkData[]): Map<string, Benchmark
     if (benchmark.impressoes > 0) {
       benchmark.ctr = (benchmark.cliques / benchmark.impressoes) * 100;
       benchmark.vtr = (benchmark.views100 / benchmark.impressoes) * 100;
-      benchmark.taxaEngajamento = (benchmark.engajamentos / benchmark.impressoes) * 100;
+      benchmark.viewability = (benchmark.engajamentos / benchmark.impressoes) * 100;
     }
   });
 

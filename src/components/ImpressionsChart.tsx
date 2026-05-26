@@ -14,16 +14,15 @@ interface ImpressionsChartProps {
   sevenDaysAgoFromMaxDate?: Date; // 7 dias atrás a partir da data máxima
 }
 
-type MetricType = 'impressoes' | 'cliques' | 'views' | 'engajamento' | 'ctr' | 'vtr' | 'taxaEngajamento';
+type MetricType = 'impressoes' | 'cliques' | 'views' | 'viewability' | 'ctr' | 'vtr';
 
 const metricOptions = [
   { value: 'impressoes', label: 'Impressões', type: 'count', color: '#0ea5e9' },
   { value: 'cliques', label: 'Cliques', type: 'count', color: '#8b5cf6' },
   { value: 'views', label: 'Views', type: 'count', color: '#10b981' },
-  { value: 'engajamento', label: 'Engajamento', type: 'count', color: '#f59e0b' },
+  { value: 'viewability', label: 'Viewability', type: 'percentage', color: '#f59e0b' },
   { value: 'ctr', label: 'CTR', type: 'percentage', color: '#ef4444' },
-  { value: 'vtr', label: 'VTR', type: 'percentage', color: '#ec4899' },
-  { value: 'taxaEngajamento', label: 'Taxa Engajamento', type: 'percentage', color: '#6366f1' }
+  { value: 'vtr', label: 'VTR', type: 'percentage', color: '#ec4899' }
 ];
 
 const ImpressionsChart = ({
@@ -64,7 +63,8 @@ const ImpressionsChart = ({
           investimento: 0,
           cliques: 0,
           views: 0,
-          engajamento: 0,
+          viewabilitySum: 0,
+          viewabilityCount: 0,
           totalImpressions: 0,
           videoCompletions: 0,
           dateObj: item.date
@@ -75,29 +75,29 @@ const ImpressionsChart = ({
       acc[dateKey].investimento += item.cost;
       acc[dateKey].cliques += item.clicks;
       acc[dateKey].views += item.videoViews;
-      acc[dateKey].engajamento += item.totalEngagements;
+      acc[dateKey].viewabilitySum += item.viewability;
+      if (item.viewability > 0) acc[dateKey].viewabilityCount++;
       acc[dateKey].totalImpressions += item.impressions;
       acc[dateKey].videoCompletions += item.videoCompletions;
 
       return acc;
-    }, {} as Record<string, { date: string; impressoes: number; investimento: number; cliques: number; views: number; engajamento: number; totalImpressions: number; videoCompletions: number; dateObj: Date }>);
+    }, {} as Record<string, { date: string; impressoes: number; investimento: number; cliques: number; views: number; viewabilitySum: number; viewabilityCount: number; totalImpressions: number; videoCompletions: number; dateObj: Date }>);
 
     return Object.values(aggregatedData)
       .sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime())
-      .map(({ date, impressoes, investimento, cliques, views, engajamento, totalImpressions, videoCompletions }) => ({
+      .map(({ date, impressoes, investimento, cliques, views, viewabilitySum, viewabilityCount, totalImpressions, videoCompletions }) => ({
         date,
         impressoes,
         investimento,
         cliques,
         views,
-        engajamento,
+        viewability: viewabilityCount > 0 ? viewabilitySum / viewabilityCount : 0,
         cpm: totalImpressions > 0 ? (investimento / totalImpressions) * 1000 : 0,
         cpc: cliques > 0 ? investimento / cliques : 0,
         cpv: views > 0 ? investimento / views : 0,
-        cpe: engajamento > 0 ? investimento / engajamento : 0,
+        cpe: 0,
         ctr: totalImpressions > 0 ? (cliques / totalImpressions) * 100 : 0,
-        vtr: totalImpressions > 0 ? (videoCompletions / totalImpressions) * 100 : 0,
-        taxaEngajamento: totalImpressions > 0 ? (engajamento / totalImpressions) * 100 : 0
+        vtr: totalImpressions > 0 ? (videoCompletions / totalImpressions) * 100 : 0
       }));
   };
 
@@ -149,44 +149,35 @@ const ImpressionsChart = ({
       // Adiciona dados do período anterior (com valores apenas para linha amarela)
       ...previousData.map(item => ({
         date: item.date,
-        // Valores do período anterior vão para a linha amarela
         impressoes_anterior: item.impressoes,
         cliques_anterior: item.cliques,
         views_anterior: item.views,
-        engajamento_anterior: item.engajamento,
+        viewability_anterior: item.viewability,
         ctr_anterior: item.ctr,
         vtr_anterior: item.vtr,
-        taxaEngajamento_anterior: item.taxaEngajamento,
-        // Deixa undefined para não mostrar linha azul nesse período
         impressoes: undefined,
         cliques: undefined,
         views: undefined,
-        engajamento: undefined,
+        viewability: undefined,
         ctr: undefined,
         vtr: undefined,
-        taxaEngajamento: undefined,
         investimento: undefined
       })),
-      // Adiciona dados do período atual (com valores apenas para linha azul)
       ...currentData.map(item => ({
         date: item.date,
-        // Valores do período atual vão para a linha azul
         impressoes: item.impressoes,
         cliques: item.cliques,
         views: item.views,
-        engajamento: item.engajamento,
+        viewability: item.viewability,
         ctr: item.ctr,
         vtr: item.vtr,
-        taxaEngajamento: item.taxaEngajamento,
         investimento: item.investimento,
-        // Deixa undefined para não mostrar linha amarela nesse período
         impressoes_anterior: undefined,
         cliques_anterior: undefined,
         views_anterior: undefined,
-        engajamento_anterior: undefined,
+        viewability_anterior: undefined,
         ctr_anterior: undefined,
-        vtr_anterior: undefined,
-        taxaEngajamento_anterior: undefined
+        vtr_anterior: undefined
       }))
     ];
 

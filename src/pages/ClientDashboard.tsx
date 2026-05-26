@@ -151,30 +151,35 @@ const ClientDashboardContent = ({ clientSlug }: { clientSlug: string }) => {
     const totalImp = data.reduce((s, i) => s + i.impressions, 0);
     const totalClk = data.reduce((s, i) => s + i.clicks, 0);
     const totalVid = data.reduce((s, i) => s + i.videoCompletions, 0);
-    const totalEng = data.reduce((s, i) => s + i.totalEngagements, 0);
+    const viewabilityRows = data.filter(i => i.viewability > 0);
+    const avgViewability = viewabilityRows.length > 0
+      ? viewabilityRows.reduce((s, i) => s + i.viewability, 0) / viewabilityRows.length
+      : 0;
     return {
       ctr: totalImp > 0 ? (totalClk / totalImp) * 100 : 0,
       vtr: totalImp > 0 ? (totalVid / totalImp) * 100 : 0,
-      taxaEngajamento: totalImp > 0 ? (totalEng / totalImp) * 100 : 0
+      viewability: avgViewability
     };
   }, [data]);
 
   const vehicleBenchmarks = useMemo(() => {
-    const map = new Map<string, { ctr: number; vtr: number; taxaEngajamento: number }>();
-    const vMap = new Map<string, { imp: number; clk: number; vid: number; eng: number }>();
+    const map = new Map<string, { ctr: number; vtr: number; viewability: number }>();
+    const vMap = new Map<string, { imp: number; clk: number; vid: number; vSum: number; vCount: number }>();
     data.forEach(item => {
       if (!item.veiculo) return;
       const v = item.veiculo;
-      const e = vMap.get(v) ?? { imp: 0, clk: 0, vid: 0, eng: 0 };
+      const e = vMap.get(v) ?? { imp: 0, clk: 0, vid: 0, vSum: 0, vCount: 0 };
       e.imp += item.impressions; e.clk += item.clicks;
-      e.vid += item.videoCompletions; e.eng += item.totalEngagements;
+      e.vid += item.videoCompletions;
+      e.vSum += item.viewability;
+      if (item.viewability > 0) e.vCount++;
       vMap.set(v, e);
     });
     vMap.forEach((e, v) => {
       map.set(v, {
         ctr: e.imp > 0 ? (e.clk / e.imp) * 100 : 0,
         vtr: e.imp > 0 ? (e.vid / e.imp) * 100 : 0,
-        taxaEngajamento: e.imp > 0 ? (e.eng / e.imp) * 100 : 0
+        viewability: e.vCount > 0 ? e.vSum / e.vCount : 0
       });
     });
     return map;
@@ -198,18 +203,18 @@ const ClientDashboardContent = ({ clientSlug }: { clientSlug: string }) => {
     const totalImp = prev.reduce((s, i) => s + i.impressions, 0);
     const totalClk = prev.reduce((s, i) => s + i.clicks, 0);
     const totalVid = prev.reduce((s, i) => s + i.videoViews, 0);
-    const totalEng = prev.reduce((s, i) => s + i.totalEngagements, 0);
     const totalVidC = prev.reduce((s, i) => s + i.videoCompletions, 0);
+    const vRowsPrev = prev.filter(i => i.viewability > 0);
+    const avgVPrev = vRowsPrev.length > 0 ? vRowsPrev.reduce((s, i) => s + i.viewability, 0) / vRowsPrev.length : 0;
     return {
       investimento: totalInv, investimentoReal: 0,
-      impressoes: totalImp, cliques: totalClk, views: totalVid, engajamento: totalEng,
+      impressoes: totalImp, cliques: totalClk, views: totalVid, viewability: avgVPrev,
       cpm: totalImp > 0 ? (totalInv / totalImp) * 1000 : 0,
       cpc: totalClk > 0 ? totalInv / totalClk : 0,
       cpv: totalVid > 0 ? totalInv / totalVid : 0,
-      cpe: totalEng > 0 ? totalInv / totalEng : 0,
+      cpe: 0,
       ctr: totalImp > 0 ? (totalClk / totalImp) * 100 : 0,
-      vtr: totalImp > 0 ? (totalVidC / totalImp) * 100 : 0,
-      taxaEngajamento: totalImp > 0 ? (totalEng / totalImp) * 100 : 0
+      vtr: totalImp > 0 ? (totalVidC / totalImp) * 100 : 0
     };
   }, [clientData, periodFilter, maxAvailableDate, sevenDaysAgoFromMaxDate]);
 
@@ -219,18 +224,18 @@ const ClientDashboardContent = ({ clientSlug }: { clientSlug: string }) => {
     const totalImp = displayData.reduce((s, i) => s + i.impressions, 0);
     const totalClk = displayData.reduce((s, i) => s + i.clicks, 0);
     const totalVid = displayData.reduce((s, i) => s + i.videoViews, 0);
-    const totalEng = displayData.reduce((s, i) => s + i.totalEngagements, 0);
     const totalVidC = displayData.reduce((s, i) => s + i.videoCompletions, 0);
+    const vRows = displayData.filter(i => i.viewability > 0);
+    const avgV = vRows.length > 0 ? vRows.reduce((s, i) => s + i.viewability, 0) / vRows.length : 0;
     return {
       investimento: totalInv, investimentoReal: totalInvR,
-      impressoes: totalImp, cliques: totalClk, views: totalVid, engajamento: totalEng,
+      impressoes: totalImp, cliques: totalClk, views: totalVid, viewability: avgV,
       cpm: totalImp > 0 ? (totalInv / totalImp) * 1000 : 0,
       cpc: totalClk > 0 ? totalInv / totalClk : 0,
       cpv: totalVid > 0 ? totalInv / totalVid : 0,
-      cpe: totalEng > 0 ? totalInv / totalEng : 0,
+      cpe: 0,
       ctr: totalImp > 0 ? (totalClk / totalImp) * 100 : 0,
-      vtr: totalImp > 0 ? (totalVidC / totalImp) * 100 : 0,
-      taxaEngajamento: totalImp > 0 ? (totalEng / totalImp) * 100 : 0
+      vtr: totalImp > 0 ? (totalVidC / totalImp) * 100 : 0
     };
   }, [displayData]);
 

@@ -14,9 +14,9 @@ import { BenchmarkConfig } from '../types/campaign';
 export const benchmarkConfig: BenchmarkConfig = {
   // Benchmark Geral do Cliente
   geral: {
-    vtr: 25.0,           // 25% - Video Through Rate
-    ctr: 1.0,            // 1% - Click-Through Rate
-    taxaEngajamento: 2.0 // 2% - Taxa de Engajamento
+    vtr: 25.0,   // 25% - Video Through Rate
+    ctr: 1.0,    // 1%  - Click-Through Rate
+    viewability: 70.0 // 70% - Viewability (padrão IAB)
   },
 
   // Benchmarks por Veículo
@@ -26,18 +26,18 @@ export const benchmarkConfig: BenchmarkConfig = {
       kpis: {
         vtr: 30.0,
         ctr: 1.2,
-        taxaEngajamento: 2.5
+        viewability: 70.0
       },
       tiposDeCompra: {
         'Programática': {
           vtr: 28.0,
           ctr: 1.0,
-          taxaEngajamento: 2.2
+          viewability: 70.0
         },
         'Reserva': {
           vtr: 32.0,
           ctr: 1.4,
-          taxaEngajamento: 2.8
+          viewability: 70.0
         }
       }
     },
@@ -46,18 +46,18 @@ export const benchmarkConfig: BenchmarkConfig = {
       kpis: {
         vtr: 35.0,
         ctr: 1.5,
-        taxaEngajamento: 3.0
+        viewability: 70.0
       },
       tiposDeCompra: {
         'Programática': {
           vtr: 33.0,
           ctr: 1.3,
-          taxaEngajamento: 2.8
+          viewability: 70.0
         },
         'Reserva': {
           vtr: 37.0,
           ctr: 1.7,
-          taxaEngajamento: 3.2
+          viewability: 70.0
         }
       }
     },
@@ -66,18 +66,18 @@ export const benchmarkConfig: BenchmarkConfig = {
       kpis: {
         vtr: 40.0,
         ctr: 2.0,
-        taxaEngajamento: 4.0
+        viewability: 70.0
       },
       tiposDeCompra: {
         'Programática': {
           vtr: 38.0,
           ctr: 1.8,
-          taxaEngajamento: 3.8
+          viewability: 70.0
         },
         'Reserva': {
           vtr: 42.0,
           ctr: 2.2,
-          taxaEngajamento: 4.2
+          viewability: 70.0
         }
       }
     },
@@ -86,18 +86,18 @@ export const benchmarkConfig: BenchmarkConfig = {
       kpis: {
         vtr: 20.0,
         ctr: 0.8,
-        taxaEngajamento: 1.5
+        viewability: 70.0
       },
       tiposDeCompra: {
         'Programática': {
           vtr: 18.0,
           ctr: 0.7,
-          taxaEngajamento: 1.3
+          viewability: 70.0
         },
         'Reserva': {
           vtr: 22.0,
           ctr: 0.9,
-          taxaEngajamento: 1.7
+          viewability: 70.0
         }
       }
     },
@@ -106,18 +106,18 @@ export const benchmarkConfig: BenchmarkConfig = {
       kpis: {
         vtr: 45.0,
         ctr: 0.5,
-        taxaEngajamento: 1.8
+        viewability: 70.0
       },
       tiposDeCompra: {
         'Programática': {
           vtr: 43.0,
           ctr: 0.4,
-          taxaEngajamento: 1.6
+          viewability: 70.0
         },
         'Reserva': {
           vtr: 47.0,
           ctr: 0.6,
-          taxaEngajamento: 2.0
+          viewability: 70.0
         }
       }
     },
@@ -126,18 +126,18 @@ export const benchmarkConfig: BenchmarkConfig = {
       kpis: {
         vtr: 38.0,
         ctr: 1.8,
-        taxaEngajamento: 3.5
+        viewability: 70.0
       },
       tiposDeCompra: {
         'Programática': {
           vtr: 36.0,
           ctr: 1.6,
-          taxaEngajamento: 3.3
+          viewability: 70.0
         },
         'Reserva': {
           vtr: 40.0,
           ctr: 2.0,
-          taxaEngajamento: 3.7
+          viewability: 70.0
         }
       }
     },
@@ -146,54 +146,48 @@ export const benchmarkConfig: BenchmarkConfig = {
       kpis: {
         vtr: 22.0,
         ctr: 1.0,
-        taxaEngajamento: 2.2
+        viewability: 70.0
       },
       tiposDeCompra: {
         'Programática': {
           vtr: 20.0,
           ctr: 0.9,
-          taxaEngajamento: 2.0
+          viewability: 70.0
         },
         'Reserva': {
           vtr: 24.0,
           ctr: 1.1,
-          taxaEngajamento: 2.4
+          viewability: 70.0
         }
       }
     },
     {
       veiculo: 'Google Search',
       kpis: {
-        vtr: 0.0,  // Não aplicável para Search
+        vtr: 0.0,
         ctr: 3.0,
-        taxaEngajamento: 0.0  // Não aplicável para Search
+        viewability: 0.0
       },
       tiposDeCompra: {
         'Programática': {
           vtr: 0.0,
           ctr: 2.8,
-          taxaEngajamento: 0.0
+          viewability: 0.0
         },
         'Reserva': {
           vtr: 0.0,
           ctr: 3.2,
-          taxaEngajamento: 0.0
+          viewability: 0.0
         }
       }
     }
   ]
 };
 
-/**
- * Função helper para obter o benchmark de um veículo
- */
 export const getVehicleBenchmark = (veiculo: string) => {
   return benchmarkConfig.veiculos.find(v => v.veiculo === veiculo);
 };
 
-/**
- * Função helper para obter o benchmark de um veículo + tipo de compra
- */
 export const getBenchmarkByVehicleAndType = (veiculo: string, tipoDeCompra: string) => {
   const vehicleBenchmark = getVehicleBenchmark(veiculo);
   if (!vehicleBenchmark) return null;

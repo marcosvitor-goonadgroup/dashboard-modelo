@@ -20,10 +20,10 @@ interface CreativeData {
   impressoes: number;
   cliques: number;
   views: number;
-  engajamento: number;
+  viewability: number;
   ctr: number;
   vtr: number;
-  taxaEngajamento: number;
+  viewabilityAvg: number;
 }
 
 const formatNumber = (num: number): string => {
@@ -54,7 +54,7 @@ const formatTipoMidia = (tipoMidia: string): string => {
   return 'Estático'; // default
 };
 
-type SortField = 'name' | 'impressoes' | 'views' | 'engajamento' | 'cliques' | 'vtr' | 'taxaEngajamento' | 'ctr';
+type SortField = 'name' | 'impressoes' | 'views' | 'viewability' | 'cliques' | 'vtr' | 'viewabilityAvg' | 'ctr';
 type SortDirection = 'asc' | 'desc';
 
 const CreativePerformance = ({ data }: CreativePerformanceProps) => {
@@ -134,12 +134,12 @@ const CreativePerformance = ({ data }: CreativePerformanceProps) => {
           impressoes: 0,
           cliques: 0,
           views: 0,
-          engajamento: 0,
+          viewabilitySum: 0,
+          viewabilityCount: 0,
           videoCompletions: 0
         };
       }
 
-      // Se ainda não tem imagem e o item atual tem, usa a imagem do item
       if (!acc[key].imageUrl && item.image) {
         acc[key].imageUrl = item.image;
       }
@@ -147,18 +147,18 @@ const CreativePerformance = ({ data }: CreativePerformanceProps) => {
       acc[key].impressoes += item.impressions;
       acc[key].cliques += item.clicks;
       acc[key].views += item.videoViews;
-      acc[key].engajamento += item.totalEngagements;
+      acc[key].viewabilitySum += item.viewability;
+      if (item.viewability > 0) acc[key].viewabilityCount++;
       acc[key].videoCompletions += item.videoCompletions;
 
       return acc;
     }, {} as Record<string, any>);
 
-    // Calculate metrics and convert to array
     let creativesArray = Object.values(aggregated)
       .map((item: any) => {
         const ctr = item.impressoes > 0 ? (item.cliques / item.impressoes) * 100 : 0;
         const vtr = item.impressoes > 0 ? (item.videoCompletions / item.impressoes) * 100 : 0;
-        const taxaEngajamento = item.impressoes > 0 ? (item.engajamento / item.impressoes) * 100 : 0;
+        const viewability = item.viewabilityCount > 0 ? item.viewabilitySum / item.viewabilityCount : 0;
 
         return {
           name: item.name,
@@ -170,10 +170,10 @@ const CreativePerformance = ({ data }: CreativePerformanceProps) => {
           impressoes: item.impressoes,
           cliques: item.cliques,
           views: item.views,
-          engajamento: item.engajamento,
+          viewability,
+          viewabilityAvg: viewability,
           ctr,
-          vtr,
-          taxaEngajamento
+          vtr
         };
       }) as CreativeData[];
 
@@ -356,10 +356,10 @@ const CreativePerformance = ({ data }: CreativePerformanceProps) => {
                     <SortableHeader field="name">Criativo</SortableHeader>
                     <SortableHeader field="impressoes">Impressões</SortableHeader>
                     <SortableHeader field="views">Views</SortableHeader>
-                    <SortableHeader field="engajamento">Engajamento</SortableHeader>
+                    <SortableHeader field="viewability">Viewability</SortableHeader>
                     <SortableHeader field="cliques">Cliques</SortableHeader>
                     <SortableHeader field="vtr">VTR</SortableHeader>
-                    <SortableHeader field="taxaEngajamento">Tx. Eng.</SortableHeader>
+                    <SortableHeader field="viewabilityAvg">View. Bench.</SortableHeader>
                     <th
                       onClick={() => handleSort('ctr')}
                       className="text-center py-3 px-4 font-semibold text-gray-700 cursor-pointer hover:bg-gray-100 transition-colors select-none"
@@ -423,7 +423,7 @@ const CreativePerformance = ({ data }: CreativePerformanceProps) => {
                         {formatNumber(creative.views)}
                       </td>
                       <td className="py-3 px-4 text-center text-gray-700 border-r border-gray-200">
-                        {formatNumber(creative.engajamento)}
+                        {creative.viewability > 0 ? `${creative.viewability.toFixed(1)}%` : '—'}
                       </td>
                       <td className="py-3 px-4 text-center text-gray-700 border-r border-gray-200">
                         {formatNumber(creative.cliques)}
@@ -461,11 +461,9 @@ const CreativePerformance = ({ data }: CreativePerformanceProps) => {
                         <div className="flex items-center justify-center">
                           {(() => {
                             // Não mostra comparação se a métrica estiver zerada
-                            if (creative.taxaEngajamento === 0) {
+                            if (creative.viewabilityAvg === 0) {
                               return (
-                                <span className="font-medium text-gray-700">
-                                  {creative.taxaEngajamento.toFixed(2)}%
-                                </span>
+                                <span className="font-medium text-gray-700">—</span>
                               );
                             }
 
@@ -473,14 +471,14 @@ const CreativePerformance = ({ data }: CreativePerformanceProps) => {
                             const benchmark = benchmarks.get(benchmarkKey);
                             return benchmark ? (
                               <BenchmarkIndicator
-                                value={creative.taxaEngajamento}
-                                benchmark={benchmark.taxaEngajamento}
+                                value={creative.viewabilityAvg}
+                                benchmark={benchmark.viewability}
                                 format="percentage"
                                 hidePercentageDiff={true}
                               />
                             ) : (
                               <span className="font-medium text-gray-700">
-                                {creative.taxaEngajamento.toFixed(2)}%
+                                {creative.viewabilityAvg.toFixed(1)}%
                               </span>
                             );
                           })()}

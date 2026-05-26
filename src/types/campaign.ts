@@ -12,7 +12,7 @@ export interface CampaignDataRow {
   "Video views 50%": string;
   "Video views 75%": string;
   "Video completions": string;
-  "Total engagements": string;
+  "VA": string;
   Veículo: string;
   "Tipo de Compra": string;
   video_estatico_audio: string;
@@ -43,7 +43,7 @@ export interface ProcessedCampaignData {
   videoViews50: number;
   videoViews75: number;
   videoCompletions: number;
-  totalEngagements: number;
+  viewability: number;
   veiculo: string;
   tipoDeCompra: string;
   videoEstaticoAudio: string;
@@ -61,14 +61,13 @@ export interface CampaignMetrics {
   impressoes: number;
   cliques: number;
   views: number;
-  engajamento: number;
+  viewability: number;
   cpm: number;
   cpc: number;
   cpv: number;
   cpe: number;
   ctr: number;
   vtr: number;
-  taxaEngajamento: number;
 }
 
 export interface CampaignSummary {
@@ -123,7 +122,7 @@ export interface SearchTermMetrics {
 export interface BenchmarkKPIs {
   vtr: number;
   ctr: number;
-  taxaEngajamento: number;
+  viewability: number;
 }
 
 export interface VehicleBenchmark {

@@ -11,13 +11,13 @@ export interface BenchmarkRow {
   engajamentos: number;
   ctr: number;
   vtr: number;
-  taxaEngajamento: number;
+  viewability: number;
 }
 
 export interface BenchmarkData {
   ctr: number;
   vtr: number;
-  taxaEngajamento: number;
+  viewability: number;
 }
 
 export interface BenchmarkFilters {
@@ -66,7 +66,7 @@ const processApiData = (apiResponse: any): BenchmarkRow[] => {
     engajamentos: parseNumber(row[7] || '0'),
     ctr: parsePercentage(row[8] || '0'),
     vtr: parsePercentage(row[9] || '0'),
-    taxaEngajamento: parsePercentage(row[10] || '0')
+    viewability: parsePercentage(row[10] || '0')
   }));
 };
 
@@ -100,7 +100,7 @@ const calculateBenchmarks = (allRows: BenchmarkRow[], filters?: BenchmarkFilters
   return {
     ctr: totals.impressoes > 0 ? (totals.cliques / totals.impressoes) * 100 : 0,
     vtr: totals.impressoes > 0 ? (totals.views100 / totals.impressoes) * 100 : 0,
-    taxaEngajamento: totals.impressoes > 0 ? (totals.engajamentos / totals.impressoes) * 100 : 0
+    viewability: totals.impressoes > 0 ? (totals.engajamentos / totals.impressoes) * 100 : 0
   };
 };
 

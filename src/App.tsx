@@ -59,25 +59,28 @@ const DashboardContent = () => {
     const totalImpressoes = data.reduce((sum, item) => sum + item.impressions, 0);
     const totalCliques = data.reduce((sum, item) => sum + item.clicks, 0);
     const totalVideoCompletions = data.reduce((sum, item) => sum + item.videoCompletions, 0);
-    const totalEngajamento = data.reduce((sum, item) => sum + item.totalEngagements, 0);
+    const viewabilityRows = data.filter(item => item.viewability > 0);
+    const avgViewability = viewabilityRows.length > 0
+      ? viewabilityRows.reduce((s, i) => s + i.viewability, 0) / viewabilityRows.length
+      : 0;
 
     return {
       ctr: totalImpressoes > 0 ? (totalCliques / totalImpressoes) * 100 : 0,
       vtr: totalImpressoes > 0 ? (totalVideoCompletions / totalImpressoes) * 100 : 0,
-      taxaEngajamento: totalImpressoes > 0 ? (totalEngajamento / totalImpressoes) * 100 : 0
+      viewability: avgViewability
     };
   }, [data]);
 
   // Calcula os benchmarks por veículo a partir de TODOS os dados (sem filtros)
   const vehicleBenchmarks = useMemo(() => {
-    const benchmarksByVehicle = new Map<string, { ctr: number; vtr: number; taxaEngajamento: number }>();
+    const benchmarksByVehicle = new Map<string, { ctr: number; vtr: number; viewability: number }>();
 
-    // Agrupa dados por veículo
     const vehicleMap = new Map<string, {
       impressoes: number;
       cliques: number;
       videoCompletions: number;
-      engajamento: number;
+      viewabilitySum: number;
+      viewabilityCount: number;
     }>();
 
     data.forEach(item => {
@@ -89,23 +92,24 @@ const DashboardContent = () => {
         existing.impressoes += item.impressions;
         existing.cliques += item.clicks;
         existing.videoCompletions += item.videoCompletions;
-        existing.engajamento += item.totalEngagements;
+        existing.viewabilitySum += item.viewability;
+        if (item.viewability > 0) existing.viewabilityCount++;
       } else {
         vehicleMap.set(veiculo, {
           impressoes: item.impressions,
           cliques: item.clicks,
           videoCompletions: item.videoCompletions,
-          engajamento: item.totalEngagements
+          viewabilitySum: item.viewability,
+          viewabilityCount: item.viewability > 0 ? 1 : 0
         });
       }
     });
 
-    // Calcula métricas para cada veículo
     vehicleMap.forEach((metrics, veiculo) => {
       benchmarksByVehicle.set(veiculo, {
         ctr: metrics.impressoes > 0 ? (metrics.cliques / metrics.impressoes) * 100 : 0,
         vtr: metrics.impressoes > 0 ? (metrics.videoCompletions / metrics.impressoes) * 100 : 0,
-        taxaEngajamento: metrics.impressoes > 0 ? (metrics.engajamento / metrics.impressoes) * 100 : 0
+        viewability: metrics.viewabilityCount > 0 ? metrics.viewabilitySum / metrics.viewabilityCount : 0
       });
     });
 
@@ -166,22 +170,24 @@ const DashboardContent = () => {
     const totalImpressoes = previousData.reduce((sum, item) => sum + item.impressions, 0);
     const totalCliques = previousData.reduce((sum, item) => sum + item.clicks, 0);
     const totalViews = previousData.reduce((sum, item) => sum + item.videoViews, 0);
-    const totalEngajamento = previousData.reduce((sum, item) => sum + item.totalEngagements, 0);
     const totalVideoCompletions = previousData.reduce((sum, item) => sum + item.videoCompletions, 0);
+    const viewabilityRows = previousData.filter(i => i.viewability > 0);
+    const avgViewability = viewabilityRows.length > 0
+      ? viewabilityRows.reduce((s, i) => s + i.viewability, 0) / viewabilityRows.length
+      : 0;
 
     return {
       investimento: totalInvestimento,
       impressoes: totalImpressoes,
       cliques: totalCliques,
       views: totalViews,
-      engajamento: totalEngajamento,
+      viewability: avgViewability,
       cpm: totalImpressoes > 0 ? (totalInvestimento / totalImpressoes) * 1000 : 0,
       cpc: totalCliques > 0 ? totalInvestimento / totalCliques : 0,
       cpv: totalViews > 0 ? totalInvestimento / totalViews : 0,
-      cpe: totalEngajamento > 0 ? totalInvestimento / totalEngajamento : 0,
+      cpe: 0,
       ctr: totalImpressoes > 0 ? (totalCliques / totalImpressoes) * 100 : 0,
-      vtr: totalImpressoes > 0 ? (totalVideoCompletions / totalImpressoes) * 100 : 0,
-      taxaEngajamento: totalImpressoes > 0 ? (totalEngajamento / totalImpressoes) * 100 : 0
+      vtr: totalImpressoes > 0 ? (totalVideoCompletions / totalImpressoes) * 100 : 0
     };
   }, [filteredData, selectedCampaign, selectedClient, periodFilter, maxAvailableDate, sevenDaysAgoFromMaxDate]);
 
@@ -192,12 +198,14 @@ const DashboardContent = () => {
     const totalImpressoes = displayData.reduce((sum, item) => sum + item.impressions, 0);
     const totalCliques = displayData.reduce((sum, item) => sum + item.clicks, 0);
     const totalViews = displayData.reduce((sum, item) => sum + item.videoViews, 0);
-    const totalEngajamento = displayData.reduce((sum, item) => sum + item.totalEngagements, 0);
     const totalVideoCompletions = displayData.reduce((sum, item) => sum + item.videoCompletions, 0);
+    const viewabilityRows = displayData.filter(i => i.viewability > 0);
+    const avgViewability = viewabilityRows.length > 0
+      ? viewabilityRows.reduce((s, i) => s + i.viewability, 0) / viewabilityRows.length
+      : 0;
 
     const ctr = totalImpressoes > 0 ? (totalCliques / totalImpressoes) * 100 : 0;
     const vtr = totalImpressoes > 0 ? (totalVideoCompletions / totalImpressoes) * 100 : 0;
-    const taxaEngajamento = totalImpressoes > 0 ? (totalEngajamento / totalImpressoes) * 100 : 0;
 
     return {
       investimento: totalInvestimento,
@@ -205,14 +213,13 @@ const DashboardContent = () => {
       impressoes: totalImpressoes,
       cliques: totalCliques,
       views: totalViews,
-      engajamento: totalEngajamento,
+      viewability: avgViewability,
       cpm: totalImpressoes > 0 ? (totalInvestimento / totalImpressoes) * 1000 : 0,
       cpc: totalCliques > 0 ? totalInvestimento / totalCliques : 0,
       cpv: totalViews > 0 ? totalInvestimento / totalViews : 0,
-      cpe: totalEngajamento > 0 ? totalInvestimento / totalEngajamento : 0,
+      cpe: 0,
       ctr,
-      vtr,
-      taxaEngajamento
+      vtr
     };
   }, [displayData]);
 

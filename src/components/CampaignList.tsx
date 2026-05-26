@@ -92,21 +92,24 @@ const CampaignList = ({
         investimentoReal: acc.investimentoReal + (row.realInvestment || 0),
         impressoes: acc.impressoes + row.impressions,
         cliques: acc.cliques + row.clicks,
-        views: acc.views + row.videoViews,
-        engajamento: acc.engajamento + row.totalEngagements
+        views: acc.views + row.videoViews
       }),
-      { investimento: 0, investimentoReal: 0, impressoes: 0, cliques: 0, views: 0, engajamento: 0 }
+      { investimento: 0, investimentoReal: 0, impressoes: 0, cliques: 0, views: 0 }
     );
+    const viewabilityRows = items.filter(r => r.viewability > 0);
+    const avgViewability = viewabilityRows.length > 0
+      ? viewabilityRows.reduce((s, r) => s + r.viewability, 0) / viewabilityRows.length
+      : 0;
 
     return {
       ...totals,
+      viewability: avgViewability,
       cpm: totals.impressoes > 0 ? (totals.investimento / totals.impressoes) * 1000 : 0,
       cpc: totals.cliques > 0 ? totals.investimento / totals.cliques : 0,
       cpv: totals.views > 0 ? totals.investimento / totals.views : 0,
-      cpe: totals.engajamento > 0 ? totals.investimento / totals.engajamento : 0,
+      cpe: 0,
       ctr: totals.impressoes > 0 ? (totals.cliques / totals.impressoes) * 100 : 0,
-      vtr: totals.impressoes > 0 ? (items.reduce((acc, row) => acc + row.videoCompletions, 0) / totals.impressoes) * 100 : 0,
-      taxaEngajamento: totals.impressoes > 0 ? (totals.engajamento / totals.impressoes) * 100 : 0
+      vtr: totals.impressoes > 0 ? (items.reduce((acc, row) => acc + row.videoCompletions, 0) / totals.impressoes) * 100 : 0
     };
   };
 

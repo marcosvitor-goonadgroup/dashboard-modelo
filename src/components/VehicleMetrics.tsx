@@ -19,7 +19,7 @@ interface VehicleMetricsProps {
   selectedCampaign: string | null;
   periodFilter: '7days' | 'all';
   filters?: Filters;
-  vehicleBenchmarks?: Map<string, { ctr: number; vtr: number; taxaEngajamento: number }>;
+  vehicleBenchmarks?: Map<string, { ctr: number; vtr: number; viewability: number }>;
   selectedVehicle?: string | null;
   onSelectVehicle?: (vehicle: string | null) => void;
   selectedPI?: string | null;
@@ -29,11 +29,10 @@ interface VehicleData {
   veiculo: string;
   impressoes: number;
   views: number;
-  engajamento: number;
+  viewability: number;
   cliques: number;
   ctr: number;
   vtr: number;
-  taxaEngajamento: number;
 }
 
 const formatNumber = (num: number): string => {
@@ -166,7 +165,8 @@ const VehicleMetrics = ({ data, periodFilter, filters, vehicleBenchmarks, select
     const vehicleMap = new Map<string, {
       impressoes: number;
       views: number;
-      engajamento: number;
+      viewabilitySum: number;
+      viewabilityCount: number;
       cliques: number;
       videoCompletions: number;
     }>();
@@ -195,14 +195,16 @@ const VehicleMetrics = ({ data, periodFilter, filters, vehicleBenchmarks, select
         const existing = vehicleMap.get(veiculo)!;
         existing.impressoes += item.impressions;
         existing.views += item.videoViews;
-        existing.engajamento += item.totalEngagements;
+        existing.viewabilitySum += item.viewability;
+        if (item.viewability > 0) existing.viewabilityCount++;
         existing.cliques += item.clicks;
         existing.videoCompletions += item.videoCompletions;
       } else {
         vehicleMap.set(veiculo, {
           impressoes: item.impressions,
           views: item.videoViews,
-          engajamento: item.totalEngagements,
+          viewabilitySum: item.viewability,
+          viewabilityCount: item.viewability > 0 ? 1 : 0,
           cliques: item.clicks,
           videoCompletions: item.videoCompletions
         });
@@ -214,11 +216,10 @@ const VehicleMetrics = ({ data, periodFilter, filters, vehicleBenchmarks, select
       console.log(`Total de clicks somados: ${googleSearchClicksSum}`);
     }
 
-    // Calculate metrics for each vehicle
     const vehicles: VehicleData[] = Array.from(vehicleMap.entries()).map(([veiculo, metrics]) => {
       const ctr = metrics.impressoes > 0 ? (metrics.cliques / metrics.impressoes) * 100 : 0;
       const vtr = metrics.impressoes > 0 ? (metrics.videoCompletions / metrics.impressoes) * 100 : 0;
-      const taxaEngajamento = metrics.impressoes > 0 ? (metrics.engajamento / metrics.impressoes) * 100 : 0;
+      const viewability = metrics.viewabilityCount > 0 ? metrics.viewabilitySum / metrics.viewabilityCount : 0;
 
       if (veiculo === 'Google Search') {
         console.log(`Google Search agregado - Cliques: ${metrics.cliques}, Impressões: ${metrics.impressoes}`);
@@ -228,11 +229,10 @@ const VehicleMetrics = ({ data, periodFilter, filters, vehicleBenchmarks, select
         veiculo,
         impressoes: metrics.impressoes,
         views: metrics.views,
-        engajamento: metrics.engajamento,
+        viewability,
         cliques: metrics.cliques,
         ctr,
-        vtr,
-        taxaEngajamento
+        vtr
       };
     });
 
@@ -290,7 +290,7 @@ const VehicleMetrics = ({ data, periodFilter, filters, vehicleBenchmarks, select
                   Views
                 </th>
                 <th className="text-center py-3 px-4 font-semibold text-gray-700 border-r border-gray-200">
-                  Engajamento
+                  Viewability
                 </th>
                 <th className="text-center py-3 px-4 font-semibold text-gray-700 border-r border-gray-200">
                   Cliques
@@ -302,7 +302,7 @@ const VehicleMetrics = ({ data, periodFilter, filters, vehicleBenchmarks, select
                   VTR
                 </th>
                 <th className="text-center py-3 px-4 font-semibold text-gray-700">
-                  Tx. Eng.
+                  View. Bench.
                 </th>
               </tr>
             </thead>
@@ -330,7 +330,7 @@ const VehicleMetrics = ({ data, periodFilter, filters, vehicleBenchmarks, select
                     {formatNumber(vehicle.views)}
                   </td>
                   <td className="py-3 px-4 text-center text-gray-700 font-medium border-r border-gray-200">
-                    {formatNumber(vehicle.engajamento)}
+                    {vehicle.viewability > 0 ? `${vehicle.viewability.toFixed(1)}%` : '—'}
                   </td>
                   <td className="py-3 px-4 text-center text-gray-700 font-medium border-r border-gray-200">
                     {formatNumber(vehicle.cliques)}
@@ -381,15 +381,15 @@ const VehicleMetrics = ({ data, periodFilter, filters, vehicleBenchmarks, select
                         const benchmarkData = vehicleBenchmarks?.get(vehicle.veiculo);
                         return benchmarkData ? (
                           <BenchmarkIndicator
-                            value={vehicle.taxaEngajamento}
-                            benchmark={benchmarkData.taxaEngajamento}
+                            value={vehicle.viewability}
+                            benchmark={benchmarkData.viewability}
                             format="percentage"
                             showComparison={showComparison}
                             hidePercentageDiff={true}
                           />
                         ) : (
                           <span className="font-semibold text-gray-700">
-                            {vehicle.taxaEngajamento.toFixed(2)}%
+                            {vehicle.viewability > 0 ? `${vehicle.viewability.toFixed(1)}%` : '—'}
                           </span>
                         );
                       })()}

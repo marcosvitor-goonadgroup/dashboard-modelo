@@ -64,7 +64,7 @@ const aggregateByCampaign = (data: ProcessedCampaignData[]): CampaignMetrics[] =
     campaign.totalCliques += item.clicks;
     campaign.totalViews += item.videoViews;
     campaign.totalViews100 += item.videoCompletions;
-    campaign.totalEngajamentos += item.totalEngagements;
+    campaign.totalEngajamentos += item.viewability;
 
     let vehicleMetrics = campaign.veiculos.find(
       v => v.veiculo === item.veiculo && v.tipoDeCompra === item.tipoDeCompra
@@ -90,7 +90,7 @@ const aggregateByCampaign = (data: ProcessedCampaignData[]): CampaignMetrics[] =
     vehicleMetrics.cliques += item.clicks;
     vehicleMetrics.views += item.videoViews;
     vehicleMetrics.views100 += item.videoCompletions;
-    vehicleMetrics.engajamentos += item.totalEngagements;
+    vehicleMetrics.engajamentos += item.viewability;
   });
 
   campaignMap.forEach(campaign => {
@@ -172,7 +172,7 @@ BENCHMARK GERAL (TOTAL): CTR ${benchGeralCtr.toFixed(2)}%, VTR ${benchGeralVtr.t
 
       const vBenchCtr = benchmarkToUse?.ctr ?? benchGeralCtr;
       const vBenchVtr = benchmarkToUse?.vtr ?? benchGeralVtr;
-      const vBenchEng = benchmarkToUse?.taxaEngajamento ?? benchGeralEng;
+      const vBenchEng = benchmarkToUse?.viewability ?? benchGeralEng;
 
       const previousVehicle = previousCampaign?.veiculos.find(
         v => v.veiculo === veiculo && v.tipoDeCompra === tipoDeCompra
@@ -446,7 +446,7 @@ const aggregateByCreative = (data: ProcessedCampaignData[]): CampaignCreatives[]
     creativeMetrics.impressoes += item.impressions;
     creativeMetrics.cliques += item.clicks;
     creativeMetrics.views100 += item.videoCompletions;
-    creativeMetrics.engajamentos += item.totalEngagements;
+    creativeMetrics.engajamentos += item.viewability;
   });
 
   campaignMap.forEach(campaign => {
@@ -501,7 +501,7 @@ const buildCreativeAnalysisPrompt = async (
 
       const vBenchCtr = benchmark?.ctr ?? 0;
       const vBenchVtr = benchmark?.vtr ?? 0;
-      const vBenchEng = benchmark?.taxaEngajamento ?? 0;
+      const vBenchEng = benchmark?.viewability ?? 0;
 
       const metricsText: string[] = [];
       if (ctr > 0) metricsText.push(`CTR ${ctr.toFixed(2)}%`);
@@ -676,7 +676,7 @@ BENCHMARK GERAL (TOTAL): CTR ${benchGeralCtr.toFixed(2)}%, VTR ${benchGeralVtr.t
 
       const vBenchCtr = benchmarkToUse?.ctr ?? benchGeralCtr;
       const vBenchVtr = benchmarkToUse?.vtr ?? benchGeralVtr;
-      const vBenchEng = benchmarkToUse?.taxaEngajamento ?? benchGeralEng;
+      const vBenchEng = benchmarkToUse?.viewability ?? benchGeralEng;
 
       const metricsText: string[] = [];
       if (vCtr > 0) metricsText.push(`CTR ${vCtr.toFixed(2)}%`);

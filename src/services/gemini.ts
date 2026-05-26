@@ -69,7 +69,7 @@ const aggregateByCampaign = (data: ProcessedCampaignData[]): CampaignMetrics[] =
     campaign.totalCliques += item.clicks;
     campaign.totalViews += item.videoViews;
     campaign.totalViews100 += item.videoCompletions;
-    campaign.totalEngajamentos += item.totalEngagements;
+    campaign.totalEngajamentos += item.viewability;
 
     // Agrupa veículos dentro da campanha
     let vehicleMetrics = campaign.veiculos.find(
@@ -96,7 +96,7 @@ const aggregateByCampaign = (data: ProcessedCampaignData[]): CampaignMetrics[] =
     vehicleMetrics.cliques += item.clicks;
     vehicleMetrics.views += item.videoViews;
     vehicleMetrics.views100 += item.videoCompletions;
-    vehicleMetrics.engajamentos += item.totalEngagements;
+    vehicleMetrics.engajamentos += item.viewability;
   });
 
   // Calcula métricas percentuais para campanhas e veículos
@@ -194,7 +194,7 @@ BENCHMARK GERAL (TOTAL): CTR ${benchGeralCtr.toFixed(2)}%, VTR ${benchGeralVtr.t
 
       const vBenchCtr = benchmarkToUse?.ctr ?? benchGeralCtr;
       const vBenchVtr = benchmarkToUse?.vtr ?? benchGeralVtr;
-      const vBenchEng = benchmarkToUse?.taxaEngajamento ?? benchGeralEng;
+      const vBenchEng = benchmarkToUse?.viewability ?? benchGeralEng;
 
       // Buscar veículo da semana anterior
       const previousVehicle = previousCampaign?.veiculos.find(
@@ -498,7 +498,7 @@ const aggregateByCreative = (data: ProcessedCampaignData[]): CampaignCreatives[]
     creativeMetrics.impressoes += item.impressions;
     creativeMetrics.cliques += item.clicks;
     creativeMetrics.views100 += item.videoCompletions;
-    creativeMetrics.engajamentos += item.totalEngagements;
+    creativeMetrics.engajamentos += item.viewability;
   });
 
   // Calcula métricas percentuais
@@ -563,7 +563,7 @@ const buildCreativeAnalysisPrompt = async (
 
       const vBenchCtr = benchmark?.ctr ?? 0;
       const vBenchVtr = benchmark?.vtr ?? 0;
-      const vBenchEng = benchmark?.taxaEngajamento ?? 0;
+      const vBenchEng = benchmark?.viewability ?? 0;
 
       // IGNORA métricas zeradas
       const metricsText: string[] = [];
@@ -747,7 +747,7 @@ BENCHMARK GERAL (TOTAL): CTR ${benchGeralCtr.toFixed(2)}%, VTR ${benchGeralVtr.t
 
       const vBenchCtr = benchmarkToUse?.ctr ?? benchGeralCtr;
       const vBenchVtr = benchmarkToUse?.vtr ?? benchGeralVtr;
-      const vBenchEng = benchmarkToUse?.taxaEngajamento ?? benchGeralEng;
+      const vBenchEng = benchmarkToUse?.viewability ?? benchGeralEng;
 
       // IGNORA métricas zeradas
       const metricsText: string[] = [];
